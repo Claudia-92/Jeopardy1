@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A1 English Jeopardy - Units 1 to 6</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+    }
+
+    .font-heading {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* Card hover & perspective */
+    .jeopardy-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    
+    .jeopardy-card:hover:not(.disabled) {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.4);
+    }
+
+    .jeopardy-card.disabled {
+      background: rgba(30, 41, 59, 0.6) !important;
+      color: #64748b !important;
+      border-color: #334155 !important;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Neon glow effect */
+    .glow-amber {
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+    }
+    
+    .glow-blue {
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .glow-rose {
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col justify-between min-h-screen">
+
+  <header class="max-w-7xl mx-auto w-full mb-4">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900/80 backdrop-blur border border-slate-700/60 p-4 rounded-2xl shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-bold text-2xl shadow-lg">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h1 class="font-heading text-2xl sm:text-3xl font-bold bg-gradient-to-r from-amber-400 via-amber-200 to-yellow-400 bg-clip-text text-transparent">
+            A1 English Jeopardy
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">Adult ESL Challenge • Scope Units 1–6</p>
+        </div>
+      </div>
+
+      <!-- Quick Game Controls -->
+      <div class="flex items-center gap-3">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 flex items-center gap-2 text-sm transition">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-amber-400"></i>
+          <span id="soundText" class="hidden sm:inline">Sound ON</span>
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 bg-rose-600/80 hover:bg-rose-600 text-white font-medium rounded-xl text-sm transition flex items-center gap-2 shadow-lg shadow-rose-900/30">
+          <i class="fa-solid fa-rotate-right"></i> Reset Game
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="max-w-7xl mx-auto w-full mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      
+      <!-- Team 1 Card -->
+      <div id="team1Card" class="relative bg-slate-900/90 border-2 border-cyan-500/80 rounded-2xl p-4 sm:p-5 transition-all glow-blue">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
+            <input type="text" id="team1Name" value="Team Alpha" onchange="updateTeamNames()" class="bg-transparent font-heading font-bold text-xl sm:text-2xl text-cyan-300 focus:outline-none focus:border-b border-cyan-400 w-40 sm:w-52" />
+          </div>
+          <span id="team1TurnBadge" class="text-xs uppercase font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+            Active Turn
+          </span>
+        </div>
+        
+        <div class="flex items-baseline justify-between mt-2">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400">Score</div>
+            <div id="team1Score" class="font-heading text-4xl sm:text-5xl font-extrabold text-cyan-400">0</div>
+          </div>
+          <div class="flex gap-1">
+            <button onclick="manualScore(1, -100)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-sm border border-slate-700">-100</button>
+            <button onclick="manualScore(1, 100)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-sm border border-slate-700">+100</button>
+            <button onclick="setActiveTurn(1)" class="ml-2 px-3 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 text-xs font-semibold border border-cyan-500/30">Set Turn</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team 2 Card -->
+      <div id="team2Card" class="relative bg-slate-900/90 border-2 border-slate-800 rounded-2xl p-4 sm:p-5 transition-all opacity-80">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-400 hidden"></span>
+            <input type="text" id="team2Name" value="Team Omega" onchange="updateTeamNames()" class="bg-transparent font-heading font-bold text-xl sm:text-2xl text-rose-300 focus:outline-none focus:border-b border-rose-400 w-40 sm:w-52" />
+          </div>
+          <span id="team2TurnBadge" class="text-xs uppercase font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700 hidden">
+            Waiting
+          </span>
+        </div>
+
+        <div class="flex items-baseline justify-between mt-2">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400">Score</div>
+            <div id="team2Score" class="font-heading text-4xl sm:text-5xl font-extrabold text-rose-400">0</div>
+          </div>
+          <div class="flex gap-1">
+            <button onclick="manualScore(2, -100)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-sm border border-slate-700">-100</button>
+            <button onclick="manualScore(2, 100)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold text-sm border border-slate-700">+100</button>
+            <button onclick="setActiveTurn(2)" class="ml-2 px-3 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-xs font-semibold border border-rose-500/30">Set Turn</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto w-full flex-grow mb-6">
+    <div id="jeopardyBoard" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
+      <!-- Generated dynamic board will load here -->
+    </div>
+  </main>
+
+  <div id="questionModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative transform transition-all scale-100 glow-amber flex flex-col justify-between max-h-[90vh] overflow-y-auto">
+      
+      <!-- Modal Top Bar -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span id="modalCategoryBadge" class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-semibold text-xs border border-amber-500/30">
+            Unit Category
+          </span>
+          <span id="modalPointsBadge" class="px-3 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold text-xs border border-indigo-500/30">
+            200 PTS
+          </span>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Question & Special Event Area -->
+      <div class="my-4 text-center">
+        <!-- Event Banner (Hidden by default) -->
+        <div id="modalEventBanner" class="hidden mb-4 p-4 rounded-2xl">
+          <div id="modalEventIcon" class="text-4xl sm:text-5xl mb-2">💥</div>
+          <h2 id="modalEventTitle" class="font-heading text-2xl sm:text-3xl font-extrabold uppercase tracking-wide">
+            POINT STEAL!
+          </h2>
+          <p id="modalEventDesc" class="text-sm sm:text-base mt-1 text-slate-300">
+            You steal 200 points from the other team!
+          </p>
+        </div>
+
+        <!-- Question Title / Prompt -->
+        <div id="questionContent">
+          <div class="text-slate-400 text-xs sm:text-sm font-semibold uppercase tracking-wider mb-2" id="modalTurnInfo">
+            Question for Team Alpha
+          </div>
+          <h2 id="modalQuestionText" class="text-xl sm:text-2xl font-bold text-white mb-6 leading-relaxed">
+            What is the question?
+          </h2>
+
+          <!-- Multiple choice options (if applicable) -->
+          <div id="modalOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 hidden">
+            <!-- Options dynamically rendered -->
+          </div>
+
+          <!-- Answer Box (Hidden until revealed) -->
+          <div id="answerContainer" class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4 my-4 hidden">
+            <span class="text-xs uppercase font-bold text-emerald-400 tracking-wider block mb-1">
+              Correct Answer
+            </span>
+            <p id="modalAnswerText" class="text-lg font-bold text-emerald-200">
+              The answer goes here.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div id="modalFooter" class="border-t border-slate-800 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button id="revealAnswerBtn" onclick="revealAnswer()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition shadow-lg shadow-indigo-900/30 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-eye"></i> Show Answer
+        </button>
+
+        <div id="answerActionBtns" class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button onclick="handleQuestionResult(false)" class="flex-1 sm:flex-none px-5 py-2.5 bg-rose-600/80 hover:bg-rose-600 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-xmark"></i> Incorrect (Pass/0 Pts)
+          </button>
+          <button onclick="handleQuestionResult(true)" class="flex-1 sm:flex-none px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check"></i> Correct (+Points)
+          </button>
+        </div>
+
+        <button id="specialEventCloseBtn" onclick="applySpecialEventAndClose()" class="hidden w-full px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition shadow-lg shadow-amber-500/20 text-center">
+          Continue Game
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="gameOverModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-lg z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl relative glow-amber">
+      <div class="text-6xl mb-4">🏆</div>
+      <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-amber-400 mb-2">
+        GAME OVER!
+      </h2>
+      <p id="winnerAnnouncement" class="text-xl font-bold text-slate-200 mb-6">
+        Team Alpha Wins!
+      </p>
+
+      <div class="bg-slate-800/80 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4 border border-slate-700">
+        <div>
+          <p id="finalTeam1Name" class="text-sm text-cyan-400 font-bold mb-1">Team Alpha</p>
+          <p id="finalTeam1Score" class="font-heading text-3xl font-extrabold text-white">0</p>
+        </div>
+        <div>
+          <p id="finalTeam2Name" class="text-sm text-rose-400 font-bold mb-1">Team Omega</p>
+          <p id="finalTeam2Score" class="font-heading text-3xl font-extrabold text-white">0</p>
+        </div>
+      </div>
+
+      <button onclick="restartGame()" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold rounded-xl text-base transition shadow-xl shadow-amber-500/20">
+        <i class="fa-solid fa-play"></i> Play Again
+      </button>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto w-full text-center py-4 text-xs text-slate-500">
+    Designed for Adult ESL Learners • Level A1 • Units 1–6 Scope & Sequence
+  </footer>
+
+  <script>
+    let soundEnabled = true;
+
+    // Synthesized Sound FX generator (Web Audio API)
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.setValueAtTime(150, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'steal') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.linearRampToValueAtTime(900, now + 0.3);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'loseTurn') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.linearRampToValueAtTime(200, now + 0.3);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'victory') {
+          osc.type = 'triangle';
+          const notes = [440, 554.37, 659.25, 880];
+          notes.forEach((freq, i) => {
+            const osc2 = ctx.createOscillator();
+            const gain2 = ctx.createGain();
+            osc2.type = 'triangle';
+            osc2.connect(gain2);
+            gain2.connect(ctx.destination);
+            osc2.frequency.setValueAtTime(freq, now + i * 0.12);
+            gain2.gain.setValueAtTime(0.2, now + i * 0.12);
+            gain2.gain.exponentialRampToValueAtTime(0.01, now + i * 0.12 + 0.3);
+            osc2.start(now + i * 0.12);
+            osc2.stop(now + i * 0.12 + 0.3);
+          });
+        }
+      } catch (e) {
+        console.error('Audio playback error', e);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      const text = document.getElementById('soundText');
+      if (soundEnabled) {
+        icon.className = 'fa-solid fa-volume-high text-amber-400';
+        text.innerText = 'Sound ON';
+        playSound('click');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+        text.innerText = 'Sound OFF';
+      }
+    }
+
+    const categories = [
+      {
+        id: 1,
+        title: "1. Nice to Meet You",
+        unitName: "Unit 1",
+        topics: "Greetings, Countries, Pronouns & Verb Be",
+        questions: [
+          {
+            points: 100,
+            question: "Complete the sentence: 'Hello, my name ___ Carlos. Nice to meet you.'",
+            options: ["am", "is", "are", "be"],
+            answer: "is",
+            explanation: "Use 'is' with third-person singular (my name = it)."
+          },
+          {
+            points: 200,
+            question: "Which abbreviation is correct for a married or unmarried woman in formal titles?",
+            options: ["Mr.", "Ms.", "Dr.", "Mrs."],
+            answer: "Ms.",
+            explanation: "Ms. is used for women regardless of marital status."
+          },
+          {
+            points: 300,
+            type: "steal", // SPECIAL: Point Steal
+            eventTitle: "BOOM! POINT STEAL!",
+            eventDesc: "You steal 300 points from the opposing team!",
+            pointsToSteal: 300
+          },
+          {
+            points: 400,
+            question: "Choose the correct Wh- question: '___ is she from?' - 'She is from Brazil.'",
+            options: ["What", "Where", "Who", "How"],
+            answer: "Where",
+            explanation: "'Where' asks about location or country of origin."
+          },
+          {
+            points: 500,
+            question: "Change this statement into a question: 'They are students in this class.'",
+            options: ["Are they students in this class?", "Do they students in this class?", "They are students in this class?", "Is they students in this class?"],
+            answer: "Are they students in this class?",
+            explanation: "Invert the subject ('they') and the verb 'be' ('are')."
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "2. I Live Near Here",
+        unitName: "Unit 2",
+        topics: "Days, Numbers 11-100, Verbs & Locations",
+        questions: [
+          {
+            points: 100,
+            question: "What day comes after Tuesday?",
+            options: ["Monday", "Wednesday", "Thursday", "Friday"],
+            answer: "Wednesday",
+            explanation: "The order is Monday, Tuesday, Wednesday."
+          },
+          {
+            points: 200,
+            question: "How do you write the number 45 in English?",
+            options: ["Fourty-five", "Forty-five", "Fourteen-five", "Fortive"],
+            answer: "Forty-five",
+            explanation: "The correct spelling is 'Forty-five' (without the 'u')."
+          },
+          {
+            points: 300,
+            question: "Complete the sentence: 'I ___ in an apartment near the university.'",
+            options: ["lives", "live", "living", "is live"],
+            answer: "live",
+            explanation: "Simple present with 'I' uses the base form 'live'."
+          },
+          {
+            points: 400,
+            type: "loseTurn", // SPECIAL: Lose a Turn
+            eventTitle: "OH NO! LOSE A TURN!",
+            eventDesc: "Bad luck! Your turn is skipped and passes to the other team.",
+          },
+          {
+            points: 500,
+            question: "Which sentence has correct capitalization and punctuation?",
+            options: [
+              "i study english on mondays.",
+              "I study English on Mondays.",
+              "I study english on mondays",
+              "i Study English on mondays."
+            ],
+            answer: "I study English on Mondays.",
+            explanation: "Capitalize 'I', language names ('English'), days of the week ('Mondays'), and end with a period."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "3. My Brother's a Pilot",
+        unitName: "Unit 3",
+        topics: "Family, Occupations & Possessive Adjectives",
+        questions: [
+          {
+            points: 100,
+            question: "Your mother's sister is your ___.",
+            options: ["Aunt", "Cousin", "Niece", "Grandmother"],
+            answer: "Aunt",
+            explanation: "Your mother or father's sister is your aunt."
+          },
+          {
+            points: 200,
+            question: "Fill in the blank: 'Maria is a doctor. ___ office is downtown.'",
+            options: ["His", "Her", "Their", "Your"],
+            answer: "Her",
+            explanation: "Use 'her' for female singular possessive adjective."
+          },
+          {
+            points: 300,
+            question: "Complete with Simple Present: 'My brother ___ at a hospital.'",
+            options: ["work", "works", "is work", "working"],
+            answer: "works",
+            explanation: "Add '-s' to verbs for He/She/It in the Simple Present."
+          },
+          {
+            points: 400,
+            question: "What is the job title for a person who flies airplanes?",
+            options: ["Chef", "Pilot", "Engineer", "Teacher"],
+            answer: "Pilot",
+            explanation: "A pilot flies airplanes."
+          },
+          {
+            points: 500,
+            type: "double", // SPECIAL: Double Points Question
+            question: "🌟 DOUBLE POINTS! What question asks about someone's occupation?",
+            options: ["Where does he live?", "What does he do?", "How is he?", "Who is he doing?"],
+            answer: "What does he do?",
+            explanation: "'What does he/she do?' is the standard question to ask about someone's job!"
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "4. I Like That Coat",
+        unitName: "Unit 4",
+        topics: "Clothes, Demonstratives & Asking Prices",
+        questions: [
+          {
+            points: 100,
+            question: "Which word refers to plural items that are NEAR you?",
+            options: ["This", "That", "These", "Those"],
+            answer: "These",
+            explanation: "'These' = plural + near."
+          },
+          {
+            points: 200,
+            question: "How do you ask about the price of ONE coat?",
+            options: ["How much is this coat?", "How much are this coat?", "How many is this coat?", "What cost this coat?"],
+            answer: "How much is this coat?",
+            explanation: "Use 'How much is...' for singular items."
+          },
+          {
+            points: 300,
+            type: "steal", // SPECIAL: Point Steal
+            eventTitle: "SWIPE! POINT STEAL!",
+            eventDesc: "You steal 300 points from your opponent!",
+            pointsToSteal: 300
+          },
+          {
+            points: 400,
+            question: "Complete the sentence: 'Those shoes are very nice, but ___ are too expensive.'",
+            options: ["it", "them", "they", "this"],
+            answer: "they",
+            explanation: "'Shoes' is plural, so subject pronoun is 'they'."
+          },
+          {
+            points: 500,
+            question: "Read the price: '$89.50'",
+            options: [
+              "Eighty-nine dollars and fifty cents",
+              "Eight-nine dollars and fifteen cents",
+              "Eighty-nine cents and fifty dollars",
+              "Eighteen-nine dollars"
+            ],
+            answer: "Eighty-nine dollars and fifty cents",
+            explanation: "89 = Eighty-nine, .50 = fifty cents."
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "5. She Has Long Hair",
+        unitName: "Unit 5",
+        topics: "Appearance, Be vs. Have, Describing People",
+        questions: [
+          {
+            points: 100,
+            question: "Choose the correct verb: 'He ___ tall and slim.'",
+            options: ["is", "has", "have", "are"],
+            answer: "is",
+            explanation: "Use 'be' (is/are) for height and general body shape."
+          },
+          {
+            points: 200,
+            question: "Choose the correct verb: 'She ___ brown eyes and curly hair.'",
+            options: ["is", "has", "are", "have"],
+            answer: "has",
+            explanation: "Use 'have/has' for hair color, length, and eye color."
+          },
+          {
+            points: 300,
+            question: "Which sentence correctly uses commas for items in a series?",
+            options: [
+              "She is tall, smart and friendly.",
+              "She is tall smart, and friendly.",
+              "She, is tall smart and friendly.",
+              "She is, tall, smart, and friendly."
+            ],
+            answer: "She is tall, smart and friendly.",
+            explanation: "Use commas to separate adjectives in a series."
+          },
+          {
+            points: 400,
+            type: "loseTurn", // SPECIAL: Lose Turn
+            eventTitle: "SKIP! LOSE A TURN!",
+            eventDesc: "Your opponent takes the next turn!",
+          },
+          {
+            points: 500,
+            question: "Which description is correct?",
+            options: [
+              "He has short black hair.",
+              "He has black short hair.",
+              "He is short black hair.",
+              "He has hair short black."
+            ],
+            answer: "He has short black hair.",
+            explanation: "Adjective order for hair: Length (short) + Color (black) + Hair."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "6. Is That Your Phone?",
+        unitName: "Unit 6",
+        topics: "Objects, Possessive Pronouns & Nouns ('s)",
+        questions: [
+          {
+            points: 100,
+            question: "Complete with a possessive pronoun: 'This is my phone. It is ___.'",
+            options: ["my", "mine", "me", "I"],
+            answer: "mine",
+            explanation: "'Mine' is the possessive pronoun replacing 'my phone'."
+          },
+          {
+            points: 200,
+            question: "Where do you put the apostrophe for possession? 'This is (John) keys.'",
+            options: ["Johns'", "John's", "Johns", "'Johns"],
+            answer: "John's",
+            explanation: "Add `'s` to a singular name to show possession (John's keys)."
+          },
+          {
+            points: 300,
+            question: "Which object is something people usually carry in a wallet or bag?",
+            options: ["Credit card", "Refrigerator", "Sofa", "Stove"],
+            answer: "Credit card",
+            explanation: "A credit card is a common object carried in a wallet/purse."
+          },
+          {
+            points: 400,
+            question: "Choose a polite leave-taking expression when leaving work:",
+            options: ["Nice to meet you", "See you tomorrow!", "How are you?", "What's up?"],
+            answer: "See you tomorrow!",
+            explanation: "'See you tomorrow!' is a standard leave-taking expression."
+          },
+          {
+            points: 500,
+            question: "Fill in the blank: 'Whose keys are these?' - 'They are ___ (Sarah).'",
+            options: ["Sarahs", "Sarah's", "Sarah", "of Sarah"],
+            answer: "Sarah's",
+            explanation: "Use possessive noun form Sarah's."
+          }
+        ]
+      }
+    ];
+
+    let team1Score = 0;
+    let team2Score = 0;
+    let activeTeam = 1; // 1 or 2
+    let playedCards = new Set(); // tracks played card keys e.g. "c1-q100"
+    let currentCardData = null;
+    let pendingSpecialEvent = null;
+
+    function renderBoard() {
+      const board = document.getElementById('jeopardyBoard');
+      board.innerHTML = '';
+
+      categories.forEach((cat) => {
+        // Category Column Header
+        const colHeader = document.createElement('div');
+        colHeader.className = "bg-slate-900 border-2 border-indigo-500/40 rounded-2xl p-3 text-center flex flex-col justify-center min-h-[90px] shadow-lg";
+        colHeader.innerHTML = `
+          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">${cat.unitName}</span>
+          <h3 class="font-heading font-bold text-sm sm:text-base text-white leading-tight mt-0.5">${cat.title.replace(/^\d+\.\s*/, '')}</h3>
+          <span class="text-[10px] text-slate-400 mt-1 line-clamp-1">${cat.topics}</span>
+        `;
+        board.appendChild(colHeader);
+      });
+
+      // Render cards row by row (100 to 500)
+      for (let qIdx = 0; qIdx < 5; qIdx++) {
+        categories.forEach((cat) => {
+          const q = cat.questions[qIdx];
+          const cardKey = `c${cat.id}-q${q.points}`;
+          const isPlayed = playedCards.has(cardKey);
+
+          const card = document.createElement('button');
+          card.id = `card-${cardKey}`;
+          card.onclick = () => openCard(cat, q, cardKey);
+
+          let pointsDisplay = `${q.points}`;
+          if (q.type === 'double') pointsDisplay = `🌟 ${q.points * 2}`;
+
+          if (isPlayed) {
+            card.className = "jeopardy-card disabled rounded-2xl p-4 flex items-center justify-center font-heading text-2xl font-black border border-slate-800 h-20 sm:h-24";
+            card.innerHTML = `<i class="fa-solid fa-check text-slate-600 text-xl"></i>`;
+            card.disabled = true;
+          } else {
+            card.className = "jeopardy-card bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 border-2 border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 rounded-2xl p-4 flex flex-col items-center justify-center font-heading text-2xl sm:text-3xl font-extrabold shadow-md cursor-pointer h-20 sm:h-24 transition";
+            card.innerHTML = `
+              <span>${pointsDisplay}</span>
+              <span class="text-[10px] font-sans font-normal text-slate-400 uppercase tracking-widest mt-1">PTS</span>
+            `;
+          }
+
+          board.appendChild(card);
+        });
+      }
+    }
+
+    function openCard(category, questionData, cardKey) {
+      playSound('click');
+      currentCardData = { category, questionData, cardKey };
+
+      const modal = document.getElementById('questionModal');
+      const catBadge = document.getElementById('modalCategoryBadge');
+      const pointsBadge = document.getElementById('modalPointsBadge');
+      const turnInfo = document.getElementById('modalTurnInfo');
+      const qText = document.getElementById('modalQuestionText');
+      const optionsContainer = document.getElementById('modalOptionsContainer');
+      const answerContainer = document.getElementById('answerContainer');
+      const revealBtn = document.getElementById('revealAnswerBtn');
+      const answerActionBtns = document.getElementById('answerActionBtns');
+      const eventBanner = document.getElementById('modalEventBanner');
+      const specialCloseBtn = document.getElementById('specialEventCloseBtn');
+      const questionContent = document.getElementById('questionContent');
+
+      // Reset modal UI states
+      answerContainer.classList.add('hidden');
+      optionsContainer.classList.add('hidden');
+      optionsContainer.innerHTML = '';
+      eventBanner.classList.add('hidden');
+      specialCloseBtn.classList.add('hidden');
+      questionContent.classList.remove('hidden');
+      revealBtn.classList.remove('hidden');
+      answerActionBtns.classList.remove('hidden');
+
+      const activeTeamName = activeTeam === 1 ? getTeam1Name() : getTeam2Name();
+      turnInfo.innerText = `Current Turn: ${activeTeamName}`;
+      catBadge.innerText = `${category.unitName}: ${category.title.replace(/^\d+\.\s*/, '')}`;
+      
+      let actualPts = questionData.points;
+      if (questionData.type === 'double') actualPts = questionData.points * 2;
+      pointsBadge.innerText = `${actualPts} PTS`;
+
+      // Check if this is a Special Event Tile (Steal / Lose Turn)
+      if (questionData.type === 'steal' || questionData.type === 'loseTurn') {
+        questionContent.classList.add('hidden');
+        revealBtn.classList.add('hidden');
+        answerActionBtns.classList.add('hidden');
+        eventBanner.classList.remove('hidden');
+        specialCloseBtn.classList.remove('hidden');
+
+        pendingSpecialEvent = questionData.type;
+
+        if (questionData.type === 'steal') {
+          playSound('steal');
+          eventBanner.className = "mb-4 p-6 rounded-2xl bg-amber-500/20 border-2 border-amber-400 text-amber-300 text-center";
+          document.getElementById('modalEventIcon').innerText = "💥";
+          document.getElementById('modalEventTitle').innerText = questionData.eventTitle;
+          document.getElementById('modalEventDesc').innerText = `${activeTeamName} steals ${questionData.pointsToSteal} points from the opponent!`;
+        } else if (questionData.type === 'loseTurn') {
+          playSound('loseTurn');
+          eventBanner.className = "mb-4 p-6 rounded-2xl bg-rose-500/20 border-2 border-rose-400 text-rose-300 text-center";
+          document.getElementById('modalEventIcon').innerText = "🚫";
+          document.getElementById('modalEventTitle').innerText = questionData.eventTitle;
+          document.getElementById('modalEventDesc').innerText = `${activeTeamName} loses their turn! Control passes to the other team.`;
+        }
+
+      } else {
+        // Standard Question or Double Points Question
+        qText.innerText = questionData.question;
+        document.getElementById('modalAnswerText').innerText = questionData.answer + (questionData.explanation ? ` (${questionData.explanation})` : '');
+
+        if (questionData.options && questionData.options.length > 0) {
+          optionsContainer.classList.remove('hidden');
+          questionData.options.forEach((opt) => {
+            const optBtn = document.createElement('div');
+            optBtn.className = "p-3 bg-slate-800 border border-slate-700 hover:border-indigo-500 rounded-xl text-sm font-medium text-slate-200 text-left transition";
+            optBtn.innerText = opt;
+            optionsContainer.appendChild(optBtn);
+          });
+        }
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function revealAnswer() {
+      playSound('click');
+      document.getElementById('answerContainer').classList.remove('hidden');
+    }
+
+    function handleQuestionResult(isCorrect) {
+      if (!currentCardData) return;
+
+      const { questionData, cardKey } = currentCardData;
+      let points = questionData.points;
+      if (questionData.type === 'double') points *= 2;
+
+      playedCards.add(cardKey);
+
+      if (isCorrect) {
+        playSound('correct');
+        if (activeTeam === 1) {
+          team1Score += points;
+        } else {
+          team2Score += points;
+        }
+      } else {
+        playSound('wrong');
+        // On incorrect answer, no points added. Control passes to other team.
+      }
+
+      updateScoreboardUI();
+      closeModal();
+      switchTurn();
+      checkGameOver();
+    }
+
+    function applySpecialEventAndClose() {
+      if (!currentCardData || !pendingSpecialEvent) return;
+
+      const { questionData, cardKey } = currentCardData;
+      playedCards.add(cardKey);
+
+      if (pendingSpecialEvent === 'steal') {
+        const amount = questionData.pointsToSteal || 300;
+        if (activeTeam === 1) {
+          team1Score += amount;
+          team2Score = Math.max(0, team2Score - amount);
+        } else {
+          team2Score += amount;
+          team1Score = Math.max(0, team1Score - amount);
+        }
+        switchTurn(); // Turn passes after steal
+      } else if (pendingSpecialEvent === 'loseTurn') {
+        switchTurn(); // Turn lost
+      }
+
+      pendingSpecialEvent = null;
+      updateScoreboardUI();
+      closeModal();
+      checkGameOver();
+    }
+
+    function closeModal() {
+      document.getElementById('questionModal').classList.add('hidden');
+      renderBoard();
+    }
+
+    function switchTurn() {
+      activeTeam = activeTeam === 1 ? 2 : 1;
+      updateScoreboardUI();
+    }
+
+    function setActiveTurn(teamNum) {
+      playSound('click');
+      activeTeam = teamNum;
+      updateScoreboardUI();
+    }
+
+    function manualScore(teamNum, delta) {
+      playSound('click');
+      if (teamNum === 1) team1Score += delta;
+      else team2Score += delta;
+      updateScoreboardUI();
+    }
+
+    function updateTeamNames() {
+      updateScoreboardUI();
+    }
+
+    function getTeam1Name() {
+      return document.getElementById('team1Name').value.trim() || 'Team Alpha';
+    }
+
+    function getTeam2Name() {
+      return document.getElementById('team2Name').value.trim() || 'Team Omega';
+    }
+
+    function updateScoreboardUI() {
+      document.getElementById('team1Score').innerText = team1Score;
+      document.getElementById('team2Score').innerText = team2Score;
+
+      const card1 = document.getElementById('team1Card');
+      const card2 = document.getElementById('team2Card');
+      const badge1 = document.getElementById('team1TurnBadge');
+      const badge2 = document.getElementById('team2TurnBadge');
+
+      if (activeTeam === 1) {
+        card1.className = "relative bg-slate-900/90 border-2 border-cyan-500/80 rounded-2xl p-4 sm:p-5 transition-all glow-blue";
+        card2.className = "relative bg-slate-900/90 border-2 border-slate-800 rounded-2xl p-4 sm:p-5 transition-all opacity-80";
+        badge1.className = "text-xs uppercase font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+        badge1.innerText = "Active Turn";
+        badge2.className = "text-xs uppercase font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700";
+        badge2.innerText = "Waiting";
+      } else {
+        card2.className = "relative bg-slate-900/90 border-2 border-rose-500/80 rounded-2xl p-4 sm:p-5 transition-all glow-rose";
+        card1.className = "relative bg-slate-900/90 border-2 border-slate-800 rounded-2xl p-4 sm:p-5 transition-all opacity-80";
+        badge2.className = "text-xs uppercase font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        badge2.innerText = "Active Turn";
+        badge1.className = "text-xs uppercase font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-500 border border-slate-700";
+        badge1.innerText = "Waiting";
+      }
+    }
+
+    function checkGameOver() {
+      const totalCards = 30; // 6 columns * 5 rows
+      if (playedCards.size >= totalCards) {
+        setTimeout(() => {
+          playSound('victory');
+          const gameOverModal = document.getElementById('gameOverModal');
+          const winnerAnnounce = document.getElementById('winnerAnnouncement');
+
+          document.getElementById('finalTeam1Name').innerText = getTeam1Name();
+          document.getElementById('finalTeam1Score').innerText = team1Score;
+          document.getElementById('finalTeam2Name').innerText = getTeam2Name();
+          document.getElementById('finalTeam2Score').innerText = team2Score;
+
+          if (team1Score > team2Score) {
+            winnerAnnounce.innerText = `🏆 ${getTeam1Name()} Wins!`;
+          } else if (team2Score > team1Score) {
+            winnerAnnounce.innerText = `🏆 ${getTeam2Name()} Wins!`;
+          } else {
+            winnerAnnounce.innerText = `🤝 It's a Tie Game!`;
+          }
+
+          gameOverModal.classList.remove('hidden');
+        }, 500);
+      }
+    }
+
+    function confirmReset() {
+      if (confirm("Are you sure you want to reset the Jeopardy game?")) {
+        restartGame();
+      }
+    }
+
+    function restartGame() {
+      playSound('click');
+      team1Score = 0;
+      team2Score = 0;
+      activeTeam = 1;
+      playedCards.clear();
+      document.getElementById('gameOverModal').classList.add('hidden');
+      updateScoreboardUI();
+      renderBoard();
+    }
+
+    window.onload = function() {
+      renderBoard();
+      updateScoreboardUI();
+    };
+  </script>
+</body>
+</html>
